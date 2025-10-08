@@ -1,0 +1,109 @@
+{
+    "name": "Assignments - Email next-3-days + Flag yes/no (Updated)",
+    "flow": [
+        {
+            "id": 1,
+            "module": "google-sheets:filterRows",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 5416981
+            },
+            "mapper": {
+                "from": "drive",
+                "valueRenderOption": "FORMATTED_VALUE",
+                "dateTimeRenderOption": "FORMATTED_STRING",
+                "spreadsheetId": "1NGrZ2-7eh1_MI2RV73vupk4D5RV02MzuFK6fBLkurzg",
+                "sheetId": "Assignments",
+                "includesHeaders": true,
+                "tableFirstRow": "A1:Z1",
+                "filter": [
+                    [
+                        {
+                            "a": "C",
+                            "o": "date:greaterOrEqual",
+                            "b": "{{now}}"
+                        },
+                        {
+                            "a": "C",
+                            "o": "date:lessOrEqual",
+                            "b": "{{addDays(now; 3)}}"
+                        }
+                    ]
+                ],
+                "orderBy": "C",
+                "sortOrder": "asc",
+                "fieldType": "date"
+            },
+            "metadata": {
+                "designer": {
+                    "x": -494,
+                    "y": 105
+                }
+            }
+        },
+        {
+            "id": 2,
+            "module": "util:TextAggregator",
+            "version": 1,
+            "parameters": {
+                "rowSeparator": "\n",
+                "feeder": 1
+            },
+            "mapper": {
+                "value": "{{1.`1`}}: {{1.`0`}}, {{formatDate(parseDate(1.`2`); \"MM/DD/YYYY\")}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": -140,
+                    "y": 100
+                }
+            }
+        },
+        {
+            "id": 3,
+            "module": "google-email:ActionSendEmail",
+            "version": 2,
+            "parameters": {
+                "account": 5417155
+            },
+            "mapper": {
+                "from": "",
+                "to": [
+                    "lsweeney2103@gmail.com"
+                ],
+                "subject": "Assignment Reminders (next 3 days)",
+                "html": "Assignments due within the next three days:<br>{{replace(2.text; \"\\n\"; \"<br>\")}}",
+                "attachments": [],
+                "cc": [],
+                "bcc": []
+            },
+            "metadata": {
+                "designer": {
+                    "x": 220,
+                    "y": 100
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "us2.make.com",
+        "notes": []
+    }
+}
